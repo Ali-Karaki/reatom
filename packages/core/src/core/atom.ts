@@ -654,7 +654,8 @@ function unlink(sub: AtomLike, oldPubs: Frame['pubs']) {
         if (pub.atom.__reatom.onConnect !== undefined) {
           _enqueue(pub.atom.__reatom.onConnect.abort, 'effect')
         }
-        unlink(pub.atom, pub.pubs)
+        // `pub` can be a frame from before a dependency switch.
+        unlink(pub.atom, _getFrame(pub.atom, pub.root)!.pubs)
       }
     } else {
       // Search the suitable element (not effect) from the end to reduce the shift (`splice`) complexity.
