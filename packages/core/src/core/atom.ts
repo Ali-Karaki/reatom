@@ -1271,8 +1271,12 @@ export let createAtom: {
     name = 'anonymous'
   }
 
-  let target = castAtom<Atom<State>>(
-    function (): State {
+  // The function takes its name from the key. To set `name` later would switch
+  // the function to the slow dictionary mode of V8, which needs 60% more memory.
+  // An object without a prototype makes a new key cheap.
+  let holder = {
+    __proto__: null,
+    [name]: function (): State {
       let meta = target.__reatom
       let { reactive } = meta
       if (reactive && !setParamsSlot.current && arguments.length) {
@@ -1346,6 +1350,10 @@ export let createAtom: {
         STACK.pop()
       }
     },
+  }
+
+  let target = castAtom<Atom<State>>(
+    holder[name]!,
     {
       reactive: setup.reactive ?? true,
       middlewares: [
@@ -1356,13 +1364,6 @@ export let createAtom: {
     },
     setup.writable ?? true,
   )
-
-  if (name) {
-    Object.defineProperty(target, 'name', {
-      value: name,
-      configurable: true,
-    })
-  }
 
   if (setup.middlewares) {
     // @ts-expect-error

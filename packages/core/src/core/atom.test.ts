@@ -127,6 +127,23 @@ test('unsubscribing during validation removes all links', () => {
   }
 })
 
+test('name is a regular function name', () => {
+  for (const name of ['nameA.b', '', '5', '__proto__', 'constructor']) {
+    for (const target of [
+      atom(0, name),
+      computed(() => 0, name),
+      action(() => 0, name),
+    ]) {
+      expect(Object.getOwnPropertyDescriptor(target, 'name')).toEqual({
+        value: name,
+        writable: false,
+        enumerable: false,
+        configurable: true,
+      })
+    }
+  }
+})
+
 test('reading', () => {
   const bFn = vi.fn(() => catalog.page())
   const bMiddleware = vi.fn((state: number) => state)
